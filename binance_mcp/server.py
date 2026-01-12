@@ -466,24 +466,55 @@ def handle_mcp_request(request: Dict[str, Any]) -> Dict[str, Any] | None:
 
 def main():
     """MCP服务器主循环"""
-    for line in sys.stdin:
-        try:
-            line = line.strip()
-            if not line:
-                continue
-            request = json.loads(line)
-            response = handle_mcp_request(request)
-            if response is not None:
-                print(json.dumps(response, ensure_ascii=False), flush=True)
-        except json.JSONDecodeError:
-            pass
-        except Exception as e:
-            error_response = {
-                "jsonrpc": "2.0",
-                "id": None,
-                "error": {"code": -32603, "message": str(e)}
-            }
-            print(json.dumps(error_response), flush=True)
+    import sys
+    import select
+    
+    # 设置stdin为非阻塞模式（仅Unix）或使用超时读取
+    try:
+        while True:
+            # 使用select检查stdin是否有数据（Unix）或直接读取（Windows）
+            if sys.platform == 'win32':
+                # Windows下直接读取
+                try:
+                    line = sys.stdin.readline()
+                    if not line:
+                        break
+                except KeyboardInterrupt:
+                    break
+            else:
+                # Unix下使用select
+                ready, _, _ = select.select([sys.stdin], [], [], 1.0)
+                if not ready:
+                    continue
+                line = sys.stdin.readline()
+                if not line:
+                    break
+            
+            try:
+                line = line.strip()
+                if not line:
+                    continue
+                request = json.loads(line)
+                response = handle_mcp_request(request)
+                if response is not None:
+                    print(json.dumps(response, ensure_ascii=False), flush=True)
+            except json.JSONDecodeError:
+                pass
+            except Exception as e:
+                error_response = {
+                    "jsonrpc": "2.0",
+                    "id": None,
+                    "error": {"code": -32603, "message": str(e)}
+                }
+                print(json.dumps(error_response), flush=True)
+    except Exception as e:
+        # 顶层异常处理
+        error_response = {
+            "jsonrpc": "2.0",
+            "id": None,
+            "error": {"code": -32603, "message": f"Server error: {str(e)}"}
+        }
+        print(json.dumps(error_response), flush=True)
 
 
 if __name__ == "__main__":

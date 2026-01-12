@@ -7,7 +7,7 @@ import requests
 from typing import Dict, Any
 from datetime import datetime
 
-from .config import COINGECKO_API, ALPHA_TOKEN_COINGECKO_IDS
+from .config import COINGECKO_API, ALPHA_TOKEN_COINGECKO_IDS, REQUEST_TIMEOUT
 from .utils import calculate_time_remaining
 from .api import get_ticker_24h
 from .analysis import comprehensive_analysis
@@ -35,7 +35,7 @@ def get_token_price_from_coingecko(coin_id: str) -> Dict[str, Any]:
     }
     
     try:
-        response = requests.get(url, params=params, timeout=10)
+        response = requests.get(url, params=params, timeout=REQUEST_TIMEOUT)
         response.raise_for_status()
         data = response.json()
         
@@ -127,7 +127,7 @@ def analyze_alpha_token(symbol: str) -> Dict[str, Any]:
         if coingecko_id:
             try:
                 url = f"{COINGECKO_API}/coins/{coingecko_id}"
-                response = requests.get(url, timeout=10)
+                response = requests.get(url, timeout=REQUEST_TIMEOUT)
                 if response.status_code == 200:
                     cg_data = response.json()
                     market_data = cg_data.get("market_data", {})

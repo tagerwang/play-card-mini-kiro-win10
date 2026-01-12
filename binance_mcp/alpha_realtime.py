@@ -7,7 +7,7 @@ import requests
 from typing import Dict, Any
 from datetime import datetime, timedelta
 
-from .config import ALPHA123_API, ALPHA123_HEADERS
+from .config import ALPHA123_API, ALPHA123_HEADERS, REQUEST_TIMEOUT
 
 
 def fetch_realtime_alpha_airdrops() -> Dict[str, Any]:
@@ -15,7 +15,7 @@ def fetch_realtime_alpha_airdrops() -> Dict[str, Any]:
     url = f"{ALPHA123_API}/data?t={int(datetime.now().timestamp() * 1000)}&fresh=1"
     
     try:
-        response = requests.get(url, headers=ALPHA123_HEADERS, timeout=15)
+        response = requests.get(url, headers=ALPHA123_HEADERS, timeout=REQUEST_TIMEOUT)
         response.raise_for_status()
         data = response.json()
         
@@ -52,7 +52,7 @@ def fetch_alpha_token_price_from_alpha123(token: str) -> Dict[str, Any]:
     url = f"{ALPHA123_API}/price/{token}?t={int(datetime.now().timestamp() * 1000)}&fresh=1"
     
     try:
-        response = requests.get(url, headers=ALPHA123_HEADERS, timeout=10)
+        response = requests.get(url, headers=ALPHA123_HEADERS, timeout=REQUEST_TIMEOUT)
         response.raise_for_status()
         data = response.json()
         

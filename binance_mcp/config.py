@@ -3,6 +3,9 @@
 配置文件 - API地址、常量定义
 """
 
+# API请求超时设置（秒）
+REQUEST_TIMEOUT = 30  # 增加超时时间以应对网络延迟
+
 # 币安API基础URL（主站 + 备用站点）
 SPOT_BASE_URLS = [
     "https://api.binance.com/api/v3",      # 主站

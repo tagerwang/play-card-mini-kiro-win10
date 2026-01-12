@@ -7,7 +7,7 @@ import requests
 from typing import Dict, List, Any
 from datetime import datetime
 
-from .config import SPOT_BASE_URLS, FUTURES_BASE_URLS, HEADERS, KLINE_INTERVALS, ALPHA_BASE_URL
+from .config import SPOT_BASE_URLS, FUTURES_BASE_URLS, HEADERS, KLINE_INTERVALS, ALPHA_BASE_URL, REQUEST_TIMEOUT
 from .utils import format_number, timestamp_to_datetime, safe_float
 
 
@@ -26,7 +26,7 @@ def make_spot_request(endpoint: str, params: Dict = None) -> Dict[str, Any]:
     for base_url in SPOT_BASE_URLS:
         url = f"{base_url}{endpoint}"
         try:
-            response = requests.get(url, params=params, headers=HEADERS, timeout=10)
+            response = requests.get(url, params=params, headers=HEADERS, timeout=REQUEST_TIMEOUT)
             
             # 检查地区限制
             if response.status_code == 451:
@@ -71,7 +71,7 @@ def make_futures_request(endpoint: str, params: Dict = None) -> Dict[str, Any]:
     for base_url in FUTURES_BASE_URLS:
         url = f"{base_url}{endpoint}"
         try:
-            response = requests.get(url, params=params, headers=HEADERS, timeout=10)
+            response = requests.get(url, params=params, headers=HEADERS, timeout=REQUEST_TIMEOUT)
             
             if response.status_code == 451:
                 continue
@@ -111,7 +111,7 @@ def make_alpha_request(endpoint: str, params: Dict = None) -> Dict[str, Any]:
     """发起Alpha API请求"""
     url = f"{ALPHA_BASE_URL}{endpoint}"
     try:
-        response = requests.get(url, params=params, headers=HEADERS, timeout=15)
+        response = requests.get(url, params=params, headers=HEADERS, timeout=REQUEST_TIMEOUT)
         response.raise_for_status()
         data = response.json()
         
@@ -137,7 +137,7 @@ def get_alpha_token_list() -> Dict[str, Any]:
     
     url = "https://www.binance.com/bapi/defi/v1/public/wallet-direct/buw/wallet/cex/alpha/all/token/list"
     try:
-        response = requests.get(url, headers=HEADERS, timeout=15)
+        response = requests.get(url, headers=HEADERS, timeout=REQUEST_TIMEOUT)
         response.raise_for_status()
         data = response.json()
         
@@ -446,7 +446,7 @@ def get_alpha_klines(symbol: str, interval: str = "1h", limit: int = 100) -> Dic
             "symbol": alpha_symbol,
             "interval": interval,
             "limit": min(limit, 1000)
-        }, headers=HEADERS, timeout=15)
+        }, headers=HEADERS, timeout=REQUEST_TIMEOUT)
         response.raise_for_status()
         data = response.json()
         
